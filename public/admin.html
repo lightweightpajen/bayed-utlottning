@@ -1,0 +1,32 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BAYED – ADMIN</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{max-width:760px;margin:auto;padding:6vw 5vw;display:flex;flex-direction:column;gap:24px}
+.logo{width:150px}h1{font-weight:800;font-size:28px}
+input{border:2px solid var(--navy);border-radius:6px;padding:14px;font-size:16px;width:100%;color:var(--navy);text-transform:none}
+button{background:var(--navy);color:var(--white);border:0;border-radius:6px;padding:16px 22px;font-weight:800;letter-spacing:.12em;cursor:pointer;font-size:14px}
+button.ghost{background:none;color:var(--navy);border:2px solid var(--navy)}button:disabled{opacity:.4}
+.row{display:flex;gap:12px;flex-wrap:wrap}.win{background:var(--mist);border-radius:8px;padding:16px;font-weight:800}
+.win small{display:block;font-weight:600;letter-spacing:.1em;text-transform:none;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-weight:600}td{padding:9px 6px;border-bottom:1px solid var(--mist)}td+td{text-transform:none}
+.err{color:#B3261E;font-weight:600}.hide{display:none}
+</style></head><body>
+<img class="logo" src="/logo-navy.png" alt="BAYED"><h1>ADMIN – UTLOTTNING</h1>
+<div id="login"><input id="pw" type="password" placeholder="Lösenord" autocomplete="current-password"><p class="err" id="e"></p><br><button id="go">LOGGA IN</button></div>
+<div id="app" class="hide"><p id="cnt" style="font-weight:800;font-size:20px"></p><br>
+<div class="row"><button id="draw">DRA VINNARE</button><button id="rs" class="ghost">NOLLSTÄLL ALLT</button></div><br>
+<div id="ws" class="row"></div><br><table id="t"></table></div>
+<script>
+let pw='';const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function api(a){const r=await fetch('/api/admin/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});return[r.status,await r.json()]}
+async function load(){const[s,j]=await api('entries');if(s!==200){$('e').textContent='FEL LÖSENORD.';return}
+ $('login').classList.add('hide');$('app').classList.remove('hide');
+ $('cnt').textContent=j.entries.length+' DELTAGARE';
+ $('draw').disabled=j.winners.length>=3||!j.entries.length;$('draw').textContent=j.winners.length>=3?'ALLA 3 VINNARE DRAGNA':'DRA VINNARE '+(j.winners.length+1)+' AV 3';
+ $('ws').innerHTML=j.winners.map((w,i)=>`<div class="win">VINNARE ${i+1}: ${esc(w.name)}<small>${esc(w.contact)}</small></div>`).join('');
+ $('t').innerHTML=j.entries.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.contact)}</td></tr>`).join('')}
+$('go').onclick=()=>{pw=$('pw').value;load()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('draw').onclick=async()=>{await api('draw');load()};
+$('rs').onclick=async()=>{if(confirm('Radera alla deltagare och vinnare?')){await api('reset');load()}};
+setInterval(()=>{if(pw)load()},5000);
+</script></body></html>

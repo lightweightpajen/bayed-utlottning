@@ -1,0 +1,36 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BAYED – DELTA</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8vw 7vw 6vw;max-width:520px;margin:auto;text-align:center}
+.logo{width:46%;max-width:200px}
+main{width:100%;display:flex;flex-direction:column;gap:22px}
+h1{font-weight:800;font-size:clamp(26px,8vw,38px);line-height:1.1;letter-spacing:.02em}
+p{font-weight:600;font-size:13px;letter-spacing:.1em;line-height:1.6}
+form{display:flex;flex-direction:column;gap:14px;text-align:left}
+label{font-weight:600;font-size:11px;letter-spacing:.2em;display:flex;flex-direction:column;gap:8px}
+input{border:2px solid var(--navy);border-radius:6px;padding:16px;font-size:16px;color:var(--navy);width:100%;font-weight:600}
+input[name=contact]{text-transform:none}
+button{background:var(--navy);color:var(--white);border:0;border-radius:6px;padding:18px;font-weight:800;letter-spacing:.14em;font-size:14px;margin-top:6px;cursor:pointer}
+button:disabled{opacity:.5}.small{font-size:10px;font-weight:400;opacity:.7;letter-spacing:.08em}
+.slogan{font-weight:800;font-size:12px;letter-spacing:.42em}.err{color:#B3261E;min-height:1.2em}
+.tick{font-size:72px;line-height:1;font-weight:800}
+</style></head><body>
+<img class="logo" src="/logo-navy.png" alt="BAYED">
+<main id="m"><h1>DELTA I UTLOTTNINGEN</h1><p>FYLL I DINA UPPGIFTER SÅ ÄR DU MED OCH TÄVLAR OM ETT PRIS.</p>
+<form id="f"><label>NAMN<input name="name" autocomplete="name" required minlength="2"></label>
+<label>TELEFON ELLER E-POST<input name="contact" autocomplete="email" required minlength="5"></label>
+<p class="err" id="e" role="alert"></p><button id="b">DELTA NU</button>
+<p class="small">DINA UPPGIFTER ANVÄNDS ENDAST FÖR UTLOTTNINGEN.</p></form></main>
+<p class="slogan">FOR THIS MOMENT</p>
+<script>
+const id=location.pathname.split('/')[2],m=document.getElementById('m'),f=document.getElementById('f');
+const msg={used:['KODEN ÄR REDAN ANVÄND','SKANNA DEN NYA KODEN PÅ SKÄRMEN OCH FÖRSÖK IGEN.'],expired:['KODEN HAR GÅTT UT','SKANNA KODEN PÅ SKÄRMEN IGEN.'],closed:['UTLOTTNINGEN ÄR STÄNGD','TACK FÖR ATT DU VAR INTRESSERAD!']};
+const show=(a,b,t)=>m.innerHTML=(t?`<div class="tick">${t}</div>`:'')+`<h1>${a}</h1><p>${b}</p>`;
+fetch('/api/token/'+id).then(r=>r.json()).then(s=>{if(s.status!=='open')show(...msg[s.status])}).catch(()=>{});
+f.onsubmit=async ev=>{ev.preventDefault();const b=document.getElementById('b'),e=document.getElementById('e');b.disabled=true;e.textContent='';
+ try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:id,name:f.name.value,contact:f.contact.value})}),j=await r.json();
+  if(r.ok)return show('DU ÄR MED!','LYCKA TILL I UTLOTTNINGEN.','✓');
+  if(j.error==='duplicate')e.textContent='DEN HÄR KONTAKTUPPGIFTEN ÄR REDAN REGISTRERAD.';
+  else if(msg[j.error])return show(...msg[j.error]);else e.textContent='KONTROLLERA UPPGIFTERNA OCH FÖRSÖK IGEN.'}
+ catch{e.textContent='NÅGOT GICK FEL. FÖRSÖK IGEN.'}b.disabled=false};
+</script></body></html>
