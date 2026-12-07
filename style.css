@@ -1,0 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+:root{--navy:#243A56;--deep:#1A2B42;--white:#fff;--mist:#E9EEF4}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Montserrat',system-ui,sans-serif;text-transform:uppercase;color:var(--navy);background:var(--white);-webkit-font-smoothing:antialiased}
+input,button{font:inherit;text-transform:inherit}
+.dark{background:radial-gradient(circle at 70% 45%,#34507A 0,var(--navy) 55%,var(--deep) 100%);color:var(--white)}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
