@@ -1,0 +1,22 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BAYED – FOR THIS MOMENT</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{height:100vh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:4vmin 6vmin;gap:4vmin}
+.left{display:flex;flex-direction:column;gap:5vmin}
+.logo{width:min(28vmin,420px)}
+h1{font-weight:800;font-size:clamp(28px,5.6vmin,84px);line-height:1.08;letter-spacing:.02em}
+h1 .draw{display:block;margin-top:.7em;font-size:.55em;font-weight:600;letter-spacing:.14em}
+.sub{font-weight:600;font-size:clamp(16px,2.6vmin,36px);letter-spacing:.14em}
+.slogan{font-weight:800;font-size:clamp(20px,3.4vmin,50px);letter-spacing:.42em}
+.right{display:grid;place-items:center}
+.frame{position:relative;width:min(78vh,40vw);aspect-ratio:1;background:var(--white);border-radius:10px;overflow:visible}
+.frame img{display:block;width:100%;height:100%;border-radius:10px;image-rendering:pixelated}
+.frame::before{content:"";position:absolute;inset:-2.2vmin;border:.7vmin solid var(--white);border-radius:18px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.035);opacity:.25}}
+@media(max-aspect-ratio:1/1){body{grid-template-columns:1fr;align-content:center}.frame{width:min(80vw,46vh)}.left{align-items:center;text-align:center}}
+</style></head><body class="dark">
+<section class="left"><img class="logo" src="/logo-white.png" alt="BAYED">
+<h1>SKANNA KODEN OCH ANMÄL DIG TILL VÅRT NYHETSBREV<span class="draw">VINNAREN UTSES PÅ PLATS KL 15:00</span></h1>
+<p class="sub">RIKTA MOBILENS KAMERA MOT KODEN</p><p class="slogan">FOR THIS MOMENT</p></section>
+<section class="right"><div class="frame"><img src="/qr.png" alt="QR-kod till BAYEDs nyhetsbrev"></div></section>
+</body></html>
