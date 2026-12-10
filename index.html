@@ -5,46 +5,17 @@ body{height:100vh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;ali
 .left{display:flex;flex-direction:column;gap:5vmin}
 .logo{width:min(28vmin,420px)}
 h1{font-weight:800;font-size:clamp(28px,5.6vmin,84px);line-height:1.08;letter-spacing:.02em}
-.count{font-weight:600;font-size:clamp(16px,2.6vmin,36px);letter-spacing:.14em}.count b{font-size:1.9em;font-weight:800;letter-spacing:0;margin-right:.2em}
+.sub{font-weight:600;font-size:clamp(16px,2.6vmin,36px);letter-spacing:.14em}
 .slogan{font-weight:800;font-size:clamp(20px,3.4vmin,50px);letter-spacing:.42em}
 .right{display:grid;place-items:center}
-.frame{position:relative;width:min(78vh,40vw);aspect-ratio:1;background:var(--white);padding:3vmin;border-radius:10px;transition:transform .35s,opacity .35s}
+.frame{position:relative;width:min(78vh,40vw);aspect-ratio:1;background:var(--white);border-radius:10px;overflow:visible}
+.frame img{display:block;width:100%;height:100%;border-radius:10px;image-rendering:pixelated}
 .frame::before{content:"";position:absolute;inset:-2.2vmin;border:.7vmin solid var(--white);border-radius:18px;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.035);opacity:.25}}
-#qr img{display:block!important;width:100%!important;height:auto!important}#qr canvas{display:none!important}
-.ok{position:absolute;inset:0;background:var(--white);display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(22px,4vmin,56px);opacity:0;pointer-events:none;transition:opacity .25s;border-radius:10px}
-.ok i{display:block;font-style:normal;font-size:2.4em;line-height:1}
-.frame.done .ok{opacity:1}.frame.swap{transform:scale(.94);opacity:0}
-.win{grid-column:1/-1;text-align:center;display:none;flex-direction:column;gap:5vmin;align-items:center}
-.win h2{font-weight:800;font-size:clamp(34px,8vmin,120px);letter-spacing:.06em}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:3vmin;width:100%}
-.slot{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:5vmin 2vmin;font-weight:800;font-size:clamp(20px,4.4vmin,64px);min-height:20vmin;display:grid;place-content:center;gap:1.5vmin}
-.slot small{font-size:.4em;letter-spacing:.3em;font-weight:600;opacity:.75}
-.slot.got{background:var(--white);color:var(--navy);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-body.won .left,body.won .right{display:none}body.won .win{display:flex}
-@media(max-aspect-ratio:1/1){body{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center}.frame{width:min(80vw,46vh)}.left{align-items:center;text-align:center}}
+@media(max-aspect-ratio:1/1){body{grid-template-columns:1fr;align-content:center}.frame{width:min(80vw,46vh)}.left{align-items:center;text-align:center}}
 </style></head><body class="dark">
 <section class="left"><img class="logo" src="/logo-white.png" alt="BAYED">
-<h1>SKANNA KODEN OCH DELTA I UTLOTTNINGEN</h1>
-<p class="count"><b id="n">0</b>DELTAR REDAN</p><p class="slogan">FOR THIS MOMENT</p></section>
-<section class="right"><div class="frame" id="frame"><div id="qr"></div><div class="ok"><div><i>✓</i>REGISTRERAD</div></div></div></section>
-<section class="win"><img class="logo" src="/logo-white.png" alt="BAYED"><h2>GRATTIS!</h2><div class="slots" id="slots"></div><p class="slogan">FOR THIS MOMENT</p></section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-const $=id=>document.getElementById(id);let tok=null,busy=false;
-async function fresh(){const r=await fetch('/api/token',{method:'POST'});tok=(await r.json()).token;
- $('qr').innerHTML='';new QRCode($('qr'),{text:location.origin+'/r/'+tok,width:640,height:640,colorDark:'#243A56',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function tick(){if(busy)return;busy=true;try{
- const s=await(await fetch('/api/state')).json();$('n').textContent=s.count;
- if(s.winners.length){document.body.classList.add('won');
-  $('slots').innerHTML=[0,1,2].map(i=>s.winners[i]?`<div class="slot got"><small>VINNARE ${i+1}</small>${s.winners[i].replace(/[<&]/g,'')}</div>`:`<div class="slot"><small>VINNARE ${i+1}</small>?</div>`).join('');return}
- document.body.classList.remove('won');
- if(!tok)return await fresh();
- const t=(await(await fetch('/api/token/'+tok)).json()).status;
- if(t==='used'){$('frame').classList.add('done');await wait(1300);$('frame').classList.add('swap');await wait(350);await fresh();$('frame').classList.remove('done');await wait(60);$('frame').classList.remove('swap')}
- else if(t!=='open')await fresh();
-}catch(e){}finally{busy=false}}
-tick();setInterval(tick,1200);
-</script></body></html>
+<h1>SKANNA KODEN OCH ANMÄL DIG TILL VÅRT NYHETSBREV</h1>
+<p class="sub">RIKTA MOBILENS KAMERA MOT KODEN</p><p class="slogan">FOR THIS MOMENT</p></section>
+<section class="right"><div class="frame"><img src="/qr.png" alt="QR-kod till BAYEDs nyhetsbrev"></div></section>
+</body></html>
